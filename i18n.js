@@ -1,4 +1,7 @@
-let currentLang = localStorage.getItem("lang") || "vi";
+const urlLangParam = new URLSearchParams(window.location.search).get("lang");
+let currentLang = (urlLangParam === "en" || urlLangParam === "vi")
+    ? urlLangParam
+    : (localStorage.getItem("lang") || "vi");
 let dictionary = null;
 
 async function ensureDictionary() {
@@ -14,8 +17,10 @@ async function applyLanguage(lang) {
     if (!dict[lang]) return;
 
     document.documentElement.lang = lang;
-    if (dict[lang]["title"]) {
-        document.title = dict[lang]["title"];
+    const titleEl = document.querySelector("title[data-i18n]");
+    const titleKey = titleEl ? titleEl.getAttribute("data-i18n") : "title";
+    if (dict[lang][titleKey]) {
+        document.title = dict[lang][titleKey];
     }
 
     document.querySelectorAll("[data-i18n]").forEach(el => {
